@@ -1,0 +1,4 @@
+git init
+git branch -M main
+git remote add origin main https:ubsnka/aada.git
+git push -u origin main
