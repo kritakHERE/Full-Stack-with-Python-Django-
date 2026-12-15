@@ -1,0 +1,1144 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Python field notes</title>
+<meta name="claude:search" content="A hand-drawn style Python field note: a toolkit of every keyword, type, operator, collection, function, class and error pattern, weighted by how much time working engineers spend on each. Ends with a step-by-step method for approaching problems with pseudocode. Handwritten fonts on white paper with sticky notes and doodles, in light and dark themes. Also known as a Python cheat sheet or reference.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Courier+Prime:wght@400;700&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: one tall sheet of blank paper. Sections stack with a weight sticker on each; code sits in pen-drawn boxes; sticky notes carry the warnings. */
+:root{
+  --paper:#fffffd; --ink:#25252b; --muted:#6a6972; --codebg:#f6f5ef;
+  --hl:rgba(255,222,46,.62); --hl-pink:rgba(255,128,170,.42); --hl-blue:rgba(80,190,255,.40); --hl-green:rgba(110,220,110,.42); --hl-orange:rgba(255,160,60,.42);
+  --sticky:#ffe985; --sticky2:#ffc9d8; --sticky3:#c4ecff; --sticky-ink:#2a2610;
+  --red:#d3303c; --blue:#2358d4; --green:#237a3b; --tape:rgba(170,170,170,.5);
+  --hand:'Patrick Hand','Comic Sans MS',cursive; --brush:'Caveat Brush','Segoe Print',cursive; --mono:'Courier Prime',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#17181b; --ink:#ecebe4; --muted:#a09fa8; --codebg:#202126;
+  --hl:rgba(255,222,46,.30); --hl-pink:rgba(255,128,170,.28); --hl-blue:rgba(80,190,255,.28); --hl-green:rgba(110,220,110,.26); --hl-orange:rgba(255,160,60,.28);
+  --sticky:#d8c258; --sticky2:#d9a0b3; --sticky3:#8fc3d9; --sticky-ink:#241f08;
+  --red:#ff7a82; --blue:#8fb0ff; --green:#7fd99a; --tape:rgba(200,200,200,.28); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#17181b; --ink:#ecebe4; --muted:#a09fa8; --codebg:#202126;
+  --hl:rgba(255,222,46,.30); --hl-pink:rgba(255,128,170,.28); --hl-blue:rgba(80,190,255,.28); --hl-green:rgba(110,220,110,.26); --hl-orange:rgba(255,160,60,.28);
+  --sticky:#d8c258; --sticky2:#d9a0b3; --sticky3:#8fc3d9; --sticky-ink:#241f08;
+  --red:#ff7a82; --blue:#8fb0ff; --green:#7fd99a; --tape:rgba(200,200,200,.28); color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--hand);font-size:1.2rem;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:1.5rem 5rem;margin:0}
+.wrap{max-width:880px;margin:0 auto}
+a{color:var(--blue)}
+h1,h2,h3{font-family:var(--brush);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:clamp(3rem,10vw,5.2rem);line-height:.98}
+h2{font-size:clamp(2.1rem,6vw,2.9rem);line-height:1.05}
+h3{font-size:1.5rem;line-height:1.15;margin-bottom:.35rem}
+p{margin:.6rem 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--codebg);padding:.05em .35em;border-radius:5px;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);white-space:pre-wrap}
+.hl{background:linear-gradient(104deg,transparent .8%,var(--hl) 2.2%,var(--hl) 97%,transparent 99%);padding:0 .22em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hl.pink{background-image:linear-gradient(104deg,transparent .8%,var(--hl-pink) 2.2%,var(--hl-pink) 97%,transparent 99%)}
+.hl.blue{background-image:linear-gradient(104deg,transparent .8%,var(--hl-blue) 2.2%,var(--hl-blue) 97%,transparent 99%)}
+.hl.green{background-image:linear-gradient(104deg,transparent .8%,var(--hl-green) 2.2%,var(--hl-green) 97%,transparent 99%)}
+.hl.orange{background-image:linear-gradient(104deg,transparent .8%,var(--hl-orange) 2.2%,var(--hl-orange) 97%,transparent 99%)}
+.red{color:var(--red)} .muted{color:var(--muted)}
+
+/* wobbly pen box */
+.box{border:2.5px solid var(--ink);border-radius:18px 6px 20px 8px / 8px 18px 6px 20px;padding:1rem 1.15rem;background:var(--paper)}
+.box.b2{border-radius:8px 20px 7px 18px / 20px 7px 18px 8px}
+.box.dash{border-style:dashed}
+
+.themebtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(12px,env(safe-area-inset-right,0px));z-index:20;font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:14px 5px 14px 6px/6px 14px 5px 14px;padding:.15rem .7rem;cursor:pointer}
+.themebtn:focus-visible,a:focus-visible,pre:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* hero */
+.hero{padding-top:1.6rem;display:grid;gap:1.4rem}
+.hero .sub{font-size:1.45rem;max-width:34ch}
+.sticky{position:relative;background:var(--sticky);color:var(--sticky-ink);padding:1.1rem 1.2rem 1rem;box-shadow:2px 4px 0 rgba(0,0,0,.14);transform:rotate(-1.1deg);margin:1.1rem 0;min-width:0}
+.sticky.s2{background:var(--sticky2);transform:rotate(1deg)}
+.sticky.s3{background:var(--sticky3);transform:rotate(-.7deg)}
+.sticky::before{content:"";position:absolute;top:-12px;left:50%;width:78px;height:24px;margin-left:-39px;background:var(--tape);transform:rotate(-3deg)}
+.sticky h3{font-size:1.45rem}
+.sticky p,.sticky ul,.sticky ol{margin:.3rem 0}
+.sticky ul,.sticky ol{padding-left:1.25rem}
+.sticky code{background:rgba(255,255,255,.5);color:var(--sticky-ink);border-color:rgba(0,0,0,.25)}
+.sticky .hl{color:var(--sticky-ink)}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:.45rem .6rem;margin:1.4rem 0 0}
+nav.toc a{color:var(--ink);text-decoration:none;border:2px solid var(--ink);padding:.05rem .65rem;border-radius:14px 5px 15px 6px/6px 15px 5px 14px;font-size:1.05rem}
+nav.toc a:hover{background:var(--hl)}
+
+/* weight chart */
+.bars{display:grid;gap:.5rem;margin-top:.8rem}
+.bar{display:grid;grid-template-columns:minmax(120px,210px) 1fr 3.2rem;gap:.7rem;align-items:center}
+.bar .lbl{min-width:0}
+.bar .track{height:24px;border:2px solid var(--ink);border-radius:10px 4px 11px 5px/5px 11px 4px 10px;overflow:hidden;background:var(--paper)}
+.bar .fill{height:100%;background-image:repeating-linear-gradient(-45deg,transparent 0 5px,color-mix(in srgb,var(--ink) 35%,transparent) 5px 6.5px);background-color:var(--c,var(--hl))}
+.bar .pct{font-family:var(--brush);font-size:1.4rem;text-align:right}
+.week{display:flex;height:34px;border:2.5px solid var(--ink);border-radius:12px 5px 12px 6px/6px 12px 5px 12px;overflow:hidden;margin:.7rem 0 .3rem}
+.week span{display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--sticky-ink);min-width:0;overflow:hidden;white-space:nowrap}
+.weeklegend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;font-size:1rem;color:var(--muted)}
+
+/* sections */
+section.sheet{margin-top:4rem;scroll-margin-top:1rem}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:.8rem 1.2rem;flex-wrap:wrap;margin-bottom:.8rem}
+.sh h2 span{background:linear-gradient(104deg,transparent .8%,var(--sec,var(--hl)) 2%,var(--sec,var(--hl)) 97%,transparent 99%);padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.wt{border:2.5px solid var(--ink);border-radius:16px 6px 18px 7px/7px 16px 6px 18px;padding:.15rem .75rem .25rem;text-align:center;line-height:1;transform:rotate(2deg);background:var(--paper);flex:none}
+.wt b{display:block;font-family:var(--brush);font-weight:400;font-size:2rem}
+.wt small{font-size:.9rem;color:var(--muted)}
+.lead{color:var(--muted);margin-top:0}
+.cap{font-family:var(--brush);font-size:1.25rem;margin:1.1rem 0 .25rem;color:var(--red)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem;margin:1rem 0}
+.grid>*{min-width:0}
+.card h3{margin-bottom:.15rem}
+.card p{margin:.3rem 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start}
+.two>*{min-width:0}
+@media (max-width:700px){.two{grid-template-columns:1fr}.bar{grid-template-columns:minmax(0,1fr) 3rem;}.bar .track{grid-column:1/-1;grid-row:2}.bar .pct{grid-row:1;grid-column:2}}
+
+/* code */
+pre.code{font-family:var(--mono);font-size:.9rem;line-height:1.55;background:var(--codebg);color:var(--ink);border:2.5px solid var(--ink);border-radius:8px 18px 7px 16px/16px 7px 18px 8px;padding:.85rem 1rem;margin:.4rem 0 1rem;overflow-x:auto;white-space:pre;tab-size:4}
+pre.code.alt{border-radius:18px 7px 16px 8px/8px 16px 7px 18px}
+pre.code .k{color:var(--blue);font-weight:700}
+pre.code .s{color:var(--green)}
+pre.code .c{color:var(--muted);font-style:italic}
+pre.code.pseudo{border-style:dashed}
+pre.code.pseudo .k{color:var(--red)}
+pre.code.plain .k{color:inherit;font-weight:400}
+
+.scroll{overflow-x:auto;margin:.6rem 0 1rem}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:1.05rem}
+th{font-family:var(--brush);font-weight:400;font-size:1.25rem;text-align:left;border-bottom:2.5px solid var(--ink);padding:.2rem .6rem}
+td{padding:.3rem .6rem;border-bottom:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);vertical-align:top}
+td:first-child{white-space:nowrap}
+
+.kwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:.55rem .9rem;margin:1rem 0}
+.kwgrid div{border:2px solid var(--ink);border-radius:10px 4px 11px 5px/5px 11px 4px 10px;padding:.3rem .6rem;min-width:0;font-size:1.02rem;line-height:1.35}
+.kwgrid b{font-family:var(--mono);font-size:.95rem;background:var(--hl);padding:0 .3em;border-radius:3px}
+.kwgrid.soft b{background:var(--hl-blue)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem .5rem;margin:.7rem 0}
+.chips code{font-size:.9rem;background:var(--paper);border:2px solid var(--ink);border-radius:9px 4px 10px 5px/5px 10px 4px 9px;padding:.05rem .5rem}
+.chips.hot code{background:var(--hl)}
+
+svg{max-width:100%;height:auto;display:block}
+svg text{font-family:var(--hand);fill:var(--ink)}
+svg .pen{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:url(#wob)}
+svg .fillhl{fill:var(--hl)}
+svg .fillpink{fill:var(--hl-pink)}
+svg .fillblue{fill:var(--hl-blue)}
+svg .fillgreen{fill:var(--hl-green)}
+svg .red{fill:var(--red)}
+svg .penred{stroke:var(--red)}
+svg .big{font-size:20px}
+svg .sm{font-size:15px}
+svg .mono{font-family:var(--mono);font-size:15px}
+figure{margin:0}
+figure figcaption{color:var(--muted);font-size:1rem;margin-top:.3rem}
+ol.steps{padding-left:1.4rem}
+ol.steps li{margin:.35rem 0}
+ul.tight{padding-left:1.2rem;margin:.4rem 0}
+ul.tight li{margin:.25rem 0}
+.foot{margin-top:4rem;text-align:center;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+</svg>
+
+<button class="themebtn" id="themeBtn" type="button">light / dark</button>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <h1>Python <span class="hl">field notes</span></h1>
+    <p class="sub">The whole toolkit on one sheet: every block, every keyword, and how a working engineer actually spends time with them.</p>
+  </div>
+
+  <div class="sticky">
+    <h3>How to read this</h3>
+    <p>This is a <b>toolbox, not a problem set</b>. Each block shows the shape of the thing, then the trap that bites people. Syntax first, problem solving last (the final section is the method).</p>
+    <p>The <span class="hl pink">weight sticker</span> on each section is my rough estimate of how much of a working engineer's hands-on Python time goes there. It is not survey data, and your job will shift it. Use it to decide what to learn cold and what to look up.</p>
+  </div>
+
+  <div class="box">
+    <h3>Where the hours go</h3>
+    <p style="margin-top:0">Typing new code is the smaller part of the job. A rough week for someone writing Python for a living:</p>
+    <div class="week" role="img" aria-label="Rough split of a working week: reading and searching 35 percent, debugging 20 percent, writing new code 25 percent, tests and cleanup 15 percent, other 5 percent">
+      <span style="flex:35;background:var(--sticky3)">reading 35</span>
+      <span style="flex:20;background:var(--sticky2)">debug 20</span>
+      <span style="flex:25;background:var(--sticky)">writing 25</span>
+      <span style="flex:15;background:var(--hl-green)">tests 15</span>
+      <span style="flex:5;background:var(--hl-orange)"></span>
+    </div>
+    <div class="weeklegend"><span>reading and searching code and docs</span><span>debugging</span><span>writing new code</span><span>tests and cleanup</span><span>meetings and other</span></div>
+    <p>So the sections below lean on what you <em>read and fix</em> all day: collections, functions, errors. The flashy features sit at the bottom.</p>
+
+    <h3 style="margin-top:1.1rem">Weight of each block (share of hands-on time, sums to 100)</h3>
+    <div class="bars">
+      <div class="bar"><span class="lbl">Collections</span><div class="track"><div class="fill" style="width:100%;--c:var(--hl)"></div></div><span class="pct">15</span></div>
+      <div class="bar"><span class="lbl">Functions</span><div class="track"><div class="fill" style="width:93%;--c:var(--hl-pink)"></div></div><span class="pct">14</span></div>
+      <div class="bar"><span class="lbl">Errors and debugging</span><div class="track"><div class="fill" style="width:93%;--c:var(--hl-orange)"></div></div><span class="pct">14</span></div>
+      <div class="bar"><span class="lbl">Control flow</span><div class="track"><div class="fill" style="width:67%;--c:var(--hl-blue)"></div></div><span class="pct">10</span></div>
+      <div class="bar"><span class="lbl">Modules and stdlib</span><div class="track"><div class="fill" style="width:67%;--c:var(--hl-green)"></div></div><span class="pct">10</span></div>
+      <div class="bar"><span class="lbl">Files and I/O</span><div class="track"><div class="fill" style="width:53%;--c:var(--hl)"></div></div><span class="pct">8</span></div>
+      <div class="bar"><span class="lbl">Classes</span><div class="track"><div class="fill" style="width:53%;--c:var(--hl-pink)"></div></div><span class="pct">8</span></div>
+      <div class="bar"><span class="lbl">Strings</span><div class="track"><div class="fill" style="width:47%;--c:var(--hl-orange)"></div></div><span class="pct">7</span></div>
+      <div class="bar"><span class="lbl">Variables, types, operators</span><div class="track"><div class="fill" style="width:40%;--c:var(--hl-blue)"></div></div><span class="pct">6</span></div>
+      <div class="bar"><span class="lbl">Comprehensions, iteration</span><div class="track"><div class="fill" style="width:33%;--c:var(--hl-green)"></div></div><span class="pct">5</span></div>
+      <div class="bar"><span class="lbl">Rare stuff (async, etc.)</span><div class="track"><div class="fill" style="width:20%;--c:var(--hl)"></div></div><span class="pct">3</span></div>
+    </div>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <a href="#ground">setup</a><a href="#vars">types + operators</a><a href="#strings">strings</a><a href="#collections">collections</a><a href="#flow">control flow</a><a href="#funcs">functions</a><a href="#iter">iteration</a><a href="#errors">errors</a><a href="#modules">modules</a><a href="#files">files</a><a href="#classes">classes</a><a href="#rare">rare</a><a href="#keywords">all keywords</a><a href="#builtins">builtins</a><a href="#solve">problem solving</a>
+  </nav>
+</header>
+
+<!-- ============ SETUP ============ -->
+<section class="sheet" id="ground" style="--sec:var(--hl)">
+  <div class="sh"><h2><span>Ground rules</span></h2><div class="wt"><b>day 1</b><small>then forever</small></div></div>
+  <p class="lead">Four facts about the language shape everything else.</p>
+  <div class="grid">
+    <div class="box card"><h3>Indentation is structure</h3><p>A colon opens a block. The lines indented under it (4 spaces, never mixed with tabs) are the block. There are no braces.</p></div>
+    <div class="box card b2"><h3>Dynamic, but strong</h3><p>Names have no type; values do. <code>x = 1</code> then <code>x = "a"</code> is legal. <code>1 + "a"</code> is a <code>TypeError</code>, no silent coercion.</p></div>
+    <div class="box card"><h3>Everything is an object</h3><p>Numbers, functions, classes, modules: all objects you can pass around, store in a list, or inspect with <code>dir()</code>.</p></div>
+    <div class="box card b2"><h3>Names point at objects</h3><p>A variable is a tag stuck on an object, not a box that holds a value. This one idea explains most "weird" behavior (see the diagram below).</p></div>
+  </div>
+
+  <div class="cap">the shape of a file</div>
+<pre class="code">"""Module docstring: what this file is for."""
+
+MAX_RETRIES = 3              # CONSTANT: UPPER_SNAKE
+user_name = "ada"            # variables and functions: snake_case
+
+def greet(name):             # a colon opens a block
+    return f"hi {name}"      # indented = inside the block
+
+class Account:               # classes: PascalCase
+    pass
+
+print(greet(user_name))      # _private  by convention, __dunder__ reserved for Python</pre>
+
+  <div class="cap">the shell commands you type every day</div>
+<pre class="code plain">python                        # REPL: try things live, exit with exit() or Ctrl-D
+python app.py                 # run a script
+python -i app.py              # run it, then stay in the REPL with all its names loaded
+python -m venv .venv          # one isolated environment per project
+source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install requests          # into the active environment
+pip freeze &gt; requirements.txt
+python -m pytest              # run tests
+python -c "import keyword; print(keyword.kwlist)"    # list YOUR version's keywords</pre>
+
+  <div class="cap">punctuation decoder</div>
+  <div class="scroll"><table>
+    <tr><th>Symbol</th><th>Means</th></tr>
+    <tr><td><code>:</code></td><td>opens a block; also slices <code>xs[1:3]</code>, dict pairs, type hints</td></tr>
+    <tr><td><code>#</code></td><td>comment to end of line</td></tr>
+    <tr><td><code>\</code></td><td>continue a statement on the next line (brackets already continue lines, prefer those)</td></tr>
+    <tr><td><code>;</code></td><td>two statements on one line (rare, avoid)</td></tr>
+    <tr><td><code>*</code> <code>**</code></td><td>multiply / power; also unpack in calls and definitions: <code>f(*xs, **kw)</code></td></tr>
+    <tr><td><code>@</code></td><td>decorator above a def; also matrix multiply</td></tr>
+    <tr><td><code>_</code></td><td>"throwaway" name, last REPL result, or a separator in numbers <code>1_000</code></td></tr>
+    <tr><td><code>...</code></td><td>Ellipsis: a "fill in later" body, or "any" in slices and type hints</td></tr>
+    <tr><td><code>-&gt;</code></td><td>return type hint in a def (never enforced)</td></tr>
+    <tr><td><code>:=</code></td><td>walrus: assign inside an expression</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ VARS ============ -->
+<section class="sheet" id="vars" style="--sec:var(--hl-blue)">
+  <div class="sh"><h2><span>Types, variables, operators</span></h2><div class="wt"><b>6%</b><small>of your time</small></div></div>
+  <p class="lead">You type these constantly but rarely think about them. The traps live in truthiness, identity and floats.</p>
+
+  <div class="cap">built-in value types</div>
+<pre class="code">n = 42              # int      any size, no overflow
+pi = 3.14           # float    0.1 + 0.2 != 0.3 (binary fractions)
+z = 2 + 3j          # complex  rare
+ok = True           # bool     a subclass of int: True + True == 2
+s = "text"          # str      immutable, unicode
+nothing = None      # NoneType "no value here"
+raw = b"\x00\x01"   # bytes    immutable (bytearray is the mutable one)
+
+type(n)                       # &lt;class 'int'&gt;
+isinstance(n, (int, float))   # True: prefer this over type(n) == int
+int("12"), float("1.5"), str(7), bool(0), list("abc"), tuple([1]), set([1, 1])</pre>
+
+  <div class="two">
+    <div>
+      <div class="cap">names are tags, not boxes</div>
+      <figure>
+<svg viewBox="0 0 380 350" role="img" aria-label="Two name tags a and b point to the same list. Separately, names x and y point to different integers 5 and 6.">
+  <defs><marker id="ar1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></marker></defs>
+  <g class="pen" style="color:var(--ink)">
+    <rect x="20" y="20" width="46" height="32" rx="9" class="fillhl"/>
+    <rect x="20" y="100" width="46" height="32" rx="9" class="fillhl"/>
+    <rect x="200" y="50" width="150" height="62" rx="6" class="fillblue"/>
+    <path d="M66 36 C120 36 150 70 196 74" marker-end="url(#ar1)"/>
+    <path d="M66 116 C120 116 150 94 196 90" marker-end="url(#ar1)"/>
+    <rect x="20" y="196" width="46" height="32" rx="9" class="fillhl"/>
+    <rect x="20" y="276" width="46" height="32" rx="9" class="fillhl"/>
+    <rect x="200" y="190" width="62" height="42" rx="6" class="fillgreen"/>
+    <rect x="290" y="270" width="62" height="42" rx="6" class="fillpink"/>
+    <path d="M66 212 L196 212" marker-end="url(#ar1)"/>
+    <path d="M66 292 L286 292" marker-end="url(#ar1)"/>
+  </g>
+  <g class="big" text-anchor="middle"><text x="43" y="43">a</text><text x="43" y="123">b</text><text x="43" y="219">x</text><text x="43" y="299">y</text></g>
+  <text x="275" y="87" text-anchor="middle" class="mono">[1, 2, 3]</text>
+  <text x="231" y="218" text-anchor="middle" class="mono">5</text>
+  <text x="321" y="298" text-anchor="middle" class="mono">6</text>
+  <text x="20" y="160" class="sm">b = a  →  one list, two tags. b.append(4) shows in a.</text>
+  <text x="20" y="340" class="sm">y = x; y += 1  →  ints can't change, y moved to a new 6.</text>
+</svg>
+        <figcaption>Mutable objects change in place. Immutable ones get replaced.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <div class="cap">mutable or not?</div>
+      <div class="grid" style="grid-template-columns:1fr;margin-top:.2rem">
+        <div class="box card"><h3>Immutable</h3><p><code>int float bool str tuple frozenset bytes None</code></p><p class="muted">Safe to share, can be dict keys.</p></div>
+        <div class="box card b2"><h3>Mutable</h3><p><code>list dict set bytearray</code> and your own objects</p><p class="muted">Copy before you hand them around.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap">truthiness, identity, assignment</div>
+<pre class="code"># falsy: False None 0 0.0 0j "" [] () {} set() range(0)   ->  everything else is truthy
+items = []
+if not items:                  # the idiomatic "is it empty?" check
+    print("nothing yet")
+
+a = [1, 2]; b = [1, 2]; c = a
+a == b        # True    same contents
+a is b        # False   different objects
+a is c        # True    the same object
+x is None     # use `is` for None / True / False, `==` for values
+
+x = y = 0                      # chain
+a, b = 1, 2                    # unpack
+a, b = b, a                    # swap, no temp variable
+first, *middle, last = [1, 2, 3, 4, 5]
+x += 1                         # also -= *= /= //= %= **= &= |= ^= &gt;&gt;= &lt;&lt;=
+if (n := len(items)) &gt; 3:       # walrus: assign inside an expression
+    print(n)</pre>
+
+  <div class="cap">operators, all of them</div>
+  <div class="scroll"><table>
+    <tr><th>Group</th><th>Operators</th><th>Notes</th></tr>
+    <tr><td>Arithmetic</td><td><code>+ - * / // % ** @</code></td><td><code>/</code> always gives a float. <code>//</code> floors: <code>-7 // 2 == -4</code>. <code>@</code> is matrix multiply.</td></tr>
+    <tr><td>Comparison</td><td><code>== != &lt; &gt; &lt;= &gt;=</code></td><td>Chain them: <code>1 &lt; x &lt;= 10</code>.</td></tr>
+    <tr><td>Logical</td><td><code>and or not</code></td><td>Short-circuit, and return an <em>operand</em>, not just True/False.</td></tr>
+    <tr><td>Identity</td><td><code>is  is not</code></td><td>Same object? Not same value.</td></tr>
+    <tr><td>Membership</td><td><code>in  not in</code></td><td>Items in lists, keys in dicts, substrings in strings.</td></tr>
+    <tr><td>Bitwise</td><td><code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code></td><td>Flags, masks, low-level work. Rare in app code.</td></tr>
+    <tr><td>Assignment</td><td><code>= += -= *= /= //= %= **= := ...</code></td><td><code>=</code> is a statement; <code>:=</code> is an expression.</td></tr>
+    <tr><td>Ternary</td><td><code>a if cond else b</code></td><td>The only inline conditional.</td></tr>
+  </table></div>
+<pre class="code">1 &lt; x &lt;= 10                                   # chained comparison
+label = "adult" if age &gt;= 18 else "minor"      # ternary
+name = user_input or "guest"                   # `or` hands back the first truthy operand
+val = d and d["k"]                             # `and` hands back the first falsy operand, else the last
+
+1_000_000, 0b1010, 0o17, 0xff, 1e-3            # int, binary, octal, hex, scientific literals
+7 / 2, 7 // 2, 7 % 2, 2 ** 10, divmod(7, 2)    # 3.5  3  1  1024  (3, 1)
+round(2.5), abs(-3), pow(2, 3), max(1, 2), min(1, 2), sum([1, 2])   # round(2.5) is 2: banker's rounding
+5 &amp; 3, 5 | 3, 5 ^ 3, ~5, 5 &lt;&lt; 1, 5 &gt;&gt; 1               # 1  7  6  -6  10  2
+
+import math
+math.floor(2.7), math.ceil(2.1), math.sqrt(9), math.isclose(0.1 + 0.2, 0.3)   # compare floats like this</pre>
+
+  <div class="cap">precedence, tightest first</div>
+<pre class="code plain">()  [i]  x.attr  f()          brackets, index, attribute, call
+**                            power
++x  -x  ~x                    unary
+*  /  //  %  @
++  -
+&lt;&lt;  &gt;&gt;
+&amp;   then   ^   then   |
+in  not in  is  is not  &lt;  &lt;=  &gt;  &gt;=  !=  ==
+not
+and
+or
+a if c else b
+lambda     :=                 loosest
+
+When unsure, add brackets. Readers will thank you.</pre>
+</section>
+
+<!-- ============ STRINGS ============ -->
+<section class="sheet" id="strings" style="--sec:var(--hl-orange)">
+  <div class="sh"><h2><span>Strings</span></h2><div class="wt"><b>7%</b><small>of your time</small></div></div>
+  <p class="lead">Text in, text out. Strings never change in place; every method hands back a new one.</p>
+<pre class="code">s = "Hello, World"
+s[0], s[-1], s[0:5], s[::2], s[::-1]          # indexing and slicing [start:stop:step]; stop is excluded
+len(s), "lo" in s, "ab" * 3                   # length, membership, repeat
+
+s.upper(); s.lower(); s.title(); s.strip(); s.lstrip(); s.rstrip()
+s.split(", ")                                 # ['Hello', 'World']
+", ".join(["a", "b"])                         # 'a, b'   build big strings with join, not +=
+s.replace("World", "Py")
+s.find("o"), s.index("o"), s.count("l")       # find gives -1 if missing, index raises ValueError
+s.startswith("He"), s.endswith("d")
+s.isdigit(), s.isalpha(), s.isalnum(), s.isspace()
+"a,b;c".replace(";", ",").split(",")          # chain methods
+
+price, qty = 4.5, 1234
+f"{price:.2f}"                  # '4.50'      2 decimals
+f"{qty:,}"                      # '1,234'     thousands separator
+f"{'x':&gt;6}|{'y':&lt;6}|{'z':^6}"    # right, left, centre in 6 columns
+f"{qty=}"                       # 'qty=1234'  the debug form
+r"C:\new\table"                 # raw string: backslashes stay literal
+"""triple quotes
+keep line breaks"""
+"tab\there \\ backslash \n newline"</pre>
+  <div class="sticky s3" style="max-width:520px"><h3>Strings, in short</h3><ul class="tight"><li>Use f-strings for formatting. Skip <code>%</code> and <code>.format()</code> in new code.</li><li><code>input()</code> and file reads give you <code>str</code>. Convert before maths.</li><li>Text vs bytes: <code>"é".encode("utf-8")</code> gives bytes, <code>b.decode("utf-8")</code> goes back. Always name the encoding.</li></ul></div>
+</section>
+
+<!-- ============ COLLECTIONS ============ -->
+<section class="sheet" id="collections" style="--sec:var(--hl)">
+  <div class="sh"><h2><span>Collections</span></h2><div class="wt"><b>15%</b><small>biggest block</small></div></div>
+  <p class="lead">Most real code is shaping data: lists of dicts of lists. Know these four cold.</p>
+
+  <div class="grid">
+    <div class="box card"><h3>list</h3><p>Ordered, changeable, duplicates fine. Your default.</p></div>
+    <div class="box card b2"><h3>tuple</h3><p>Ordered, fixed. A small record: <code>(x, y)</code>, a returned pair.</p></div>
+    <div class="box card"><h3>dict</h3><p>Key to value lookup, insertion-ordered. The workhorse.</p></div>
+    <div class="box card b2"><h3>set</h3><p>Unique items, fast "is it in here?" and maths on groups.</p></div>
+  </div>
+
+  <div class="cap">list</div>
+<pre class="code">nums = [3, 1, 2]
+nums.append(4)               # add to end                  O(1)
+nums.extend([5, 6])          # add many
+nums.insert(0, 9)            # add at index                O(n)
+last = nums.pop()            # remove + return the end     O(1)
+nums.pop(0)                  # remove + return index 0     O(n)
+nums.remove(9)               # delete first match
+nums.sort(reverse=True)      # IN PLACE, returns None
+ranked = sorted(nums)        # NEW list, original untouched
+nums[1:3], nums[::-1], nums.index(3), nums.count(3), len(nums)
+copy = nums.copy()           # shallow copy; nums[:] and list(nums) do the same
+nums.reverse(); nums.clear()
+del nums[0:2]                # delete by slice</pre>
+
+  <div class="cap">tuple, dict, set</div>
+<pre class="code">point = (3, 4)
+x, y = point                    # unpack
+single = (1,)                   # the COMMA makes the tuple, not the brackets
+point[0]                        # fine; point[0] = 9 raises TypeError
+
+user = {"name": "ada", "age": 36}
+user["name"]                    # KeyError if missing
+user.get("email", "n/a")        # safe read with a default
+user["email"] = "a@x.io"        # add or overwrite
+user.setdefault("tags", []).append("admin")
+user.pop("age")                 # remove + return
+del user["email"]
+for k, v in user.items(): ...   # also .keys() and .values()
+"name" in user                  # tests KEYS
+merged = {**user, "age": 37}    # or user | {"age": 37}  (3.9+)
+user.update(city="Oslo")
+
+seen = {1, 2, 3}                # {} alone is an empty DICT; empty set is set()
+seen.add(4); seen.discard(9)    # discard is silent if absent; remove raises KeyError
+a, b = {1, 2, 3}, {2, 3, 4}
+a | b, a &amp; b, a - b, a ^ b      # union, intersection, difference, symmetric difference
+a &lt;= b, a.issubset(b), a.isdisjoint(b)
+frozenset([1, 2])               # immutable set, can be a dict key</pre>
+
+  <div class="cap">the standard-library extras you will use weekly</div>
+<pre class="code">from collections import Counter, defaultdict, deque, namedtuple
+Counter("banana").most_common(2)         # [('a', 3), ('n', 2)]
+groups = defaultdict(list)               # missing key gets a fresh []
+groups["x"].append(1)
+q = deque([1, 2]); q.append(3); q.popleft()      # O(1) at both ends (list.pop(0) is O(n))
+Point = namedtuple("Point", "x y")
+
+import copy
+grid = [[0] * 3] * 3                     # BUG: three references to ONE row
+grid = [[0] * 3 for _ in range(3)]       # correct: three rows
+deep = copy.deepcopy(grid)               # copies nested objects too</pre>
+
+  <div class="two">
+    <div class="sticky s2"><h3>Speed you should know</h3><ul class="tight"><li><code>x in a_list</code> scans: O(n)</li><li><code>x in a_set</code> / <code>a_dict</code>: O(1) on average</li><li><code>sorted()</code>: O(n log n)</li><li>Appending to a list: O(1). Inserting at the front: O(n)</li></ul><p>Searching a big list in a loop? Turn it into a set first.</p></div>
+    <div class="sticky"><h3>Which one?</h3><ul class="tight"><li>Order matters, will change: <b>list</b></li><li>Fixed little record: <b>tuple</b> (or a dataclass)</li><li>Look up by name or id: <b>dict</b></li><li>Unique, or "have I seen it?": <b>set</b></li><li>Count things: <b>Counter</b></li></ul></div>
+  </div>
+</section>
+
+<!-- ============ CONTROL FLOW ============ -->
+<section class="sheet" id="flow" style="--sec:var(--hl-blue)">
+  <div class="sh"><h2><span>Control flow</span></h2><div class="wt"><b>10%</b><small>of your time</small></div></div>
+  <p class="lead">Branch with <code>if</code>, repeat with <code>for</code> and <code>while</code>. Prefer <code>for</code>; reach for <code>while</code> only when you don't know the count.</p>
+<pre class="code">if score &gt;= 90:
+    grade = "A"
+elif score &gt;= 80:
+    grade = "B"
+else:
+    grade = "C"
+
+for i in range(5):               # range(stop), range(start, stop), range(start, stop, step)
+    if i == 1:
+        continue                 # skip to the next turn
+    if i == 4:
+        break                    # leave the loop
+    print(i)
+else:                            # runs only if the loop finished WITHOUT break
+    print("never broke")
+
+while queue:                     # loop while truthy
+    item = queue.pop()
+
+for i, ch in enumerate("abc", start=1): ...      # index + value
+for name, age in zip(names, ages): ...           # walk two lists together
+for key in sorted(d): ...                        # sorted view, d untouched
+
+class Todo:
+    pass                         # `pass` = "body intentionally empty"
+
+match command.split():           # 3.10+ structural matching (not a plain switch)
+    case ["go", direction]:
+        print("heading", direction)
+    case ["quit"]:
+        print("bye")
+    case _:                      # wildcard: anything else
+        print("unknown")
+
+def charge(user, amount):        # guard clauses: reject bad cases early, keep the main path flat
+    if user is None:
+        return "no user"
+    if amount &lt;= 0:
+        return "bad amount"
+    return "charged"</pre>
+  <div class="sticky s2" style="max-width:560px"><h3>Loop traps</h3><ul class="tight"><li>Never add or remove items from a list <em>while looping over it</em>. Loop over a copy or build a new list.</li><li><code>while True:</code> needs a <code>break</code> you can prove is reachable.</li><li><code>range(n)</code> stops at <code>n - 1</code>. Off-by-one errors live here.</li></ul></div>
+</section>
+
+<!-- ============ FUNCTIONS ============ -->
+<section class="sheet" id="funcs" style="--sec:var(--hl-pink)">
+  <div class="sh"><h2><span>Functions</span></h2><div class="wt"><b>14%</b><small>of your time</small></div></div>
+  <p class="lead">The unit of reuse. Small, named, one job, returns something.</p>
+<pre class="code">def area(w, h=1, *, unit="cm"):        # h has a default; anything after * must be passed by name
+    """One-line summary (this is the docstring: help(area) shows it)."""
+    return w * h, unit                  # several values = one tuple
+
+area(2, 3, unit="m")                    # positional + keyword
+size, unit = area(2)                    # unpack the returned tuple
+# no return statement  ->  the function returns None
+
+def total(*nums, **opts):               # *nums arrives as a tuple, **opts as a dict
+    start = opts.get("start", 0)
+    return start + sum(nums)
+
+total(1, 2, 3, start=10)                # 16
+args = [1, 2]; kwargs = {"start": 5}
+total(*args, **kwargs)                  # * and ** also UNPACK when calling
+def f(a, b, /, c): ...                  # a and b are positional-only
+
+def area2(w: float, h: float = 1.0) -&gt; float:     # type hints: for readers and tools, not enforced
+    return w * h
+names: list[str] = []
+maybe: str | None = None</pre>
+
+  <div class="two">
+    <div>
+      <div class="cap">scope: where a name is looked up</div>
+      <figure>
+<svg viewBox="0 0 380 270" role="img" aria-label="Nested boxes: Local inside Enclosing inside Global inside Built-in. Python searches from the innermost outwards.">
+  <g class="pen">
+    <rect x="6" y="6" width="368" height="258" rx="14" class="fillgreen"/>
+    <rect x="26" y="46" width="328" height="202" rx="12" class="fillblue"/>
+    <rect x="46" y="86" width="288" height="146" rx="11" class="fillhl"/>
+    <rect x="66" y="126" width="248" height="90" rx="10" class="fillpink"/>
+  </g>
+  <text x="20" y="30" class="sm">Built-in: len, print, range, ...</text>
+  <text x="40" y="70" class="sm">Global: names at the top of the file</text>
+  <text x="60" y="110" class="sm">Enclosing: an outer def around this one</text>
+  <text x="80" y="152" class="big">Local: this function</text>
+  <text x="80" y="184" class="sm">lookup order:  L → E → G → B</text>
+  <text x="80" y="204" class="sm">first hit wins</text>
+</svg>
+      </figure>
+    </div>
+    <div>
+      <div class="cap">changing outer names</div>
+<pre class="code">count = 0
+def bump():
+    global count        # rebind a module-level name
+    count += 1
+
+def outer():
+    hits = 0
+    def inner():
+        nonlocal hits   # rebind the enclosing name
+        hits += 1
+    inner()
+    return hits</pre>
+      <p class="muted">Reading an outer name needs nothing. Only <em>assigning</em> needs the keyword. Needing it often is a sign to use a class or return values.</p>
+    </div>
+  </div>
+
+  <div class="cap">the mutable-default trap (the #1 function bug)</div>
+<pre class="code">def add(x, bucket=[]):          # BUG: the default list is created ONCE and shared by every call
+    bucket.append(x)
+    return bucket
+
+def add(x, bucket=None):        # fix: None means "make a fresh one"
+    if bucket is None:
+        bucket = []
+    bucket.append(x)
+    return bucket</pre>
+
+  <div class="cap">functions are values</div>
+<pre class="code">square = lambda x: x * x                      # one expression only; use def for anything bigger
+sorted(users, key=lambda u: u["age"])         # the main use: tiny key functions
+
+def make_adder(n):                            # closure: inner function remembers n
+    return lambda x: x + n
+add5 = make_adder(5)
+add5(2)                                       # 7
+
+import functools, time
+def timed(fn):                                # decorator: a function that wraps a function
+    @functools.wraps(fn)
+    def wrapper(*a, **k):
+        t = time.perf_counter()
+        try:
+            return fn(*a, **k)
+        finally:
+            print(fn.__name__, time.perf_counter() - t)
+    return wrapper
+
+@timed                                        # same as: slow = timed(slow)
+def slow(): time.sleep(0.1)
+
+def fact(n):                                  # recursion: base case FIRST
+    if n &lt;= 1:
+        return 1
+    return n * fact(n - 1)                    # depth limit is about 1000; deep work needs a loop or a stack
+
+def countdown(n):                             # generator: yield pauses and hands a value out
+    while n &gt; 0:
+        yield n
+        n -= 1
+list(countdown(3))                            # [3, 2, 1]</pre>
+</section>
+
+<!-- ============ ITERATION ============ -->
+<section class="sheet" id="iter" style="--sec:var(--hl-green)">
+  <div class="sh"><h2><span>Comprehensions and iteration</span></h2><div class="wt"><b>5%</b><small>of your time</small></div></div>
+  <p class="lead">One-line loops and the built-ins that replace most hand-written loops.</p>
+<pre class="code">squares = [x * x for x in range(10) if x % 2 == 0]       # [expr for item in source if keep]
+lookup  = {u["id"]: u for u in users}                    # dict comprehension
+unique  = {w.lower() for w in words}                     # set comprehension
+gen     = (x * x for x in range(10**6))                  # generator: lazy, no big list in memory
+flat    = [n for row in grid for n in row]               # nested: reads like nested for-loops
+total   = sum(x * x for x in range(10))                  # pass a generator straight in
+
+any(x &gt; 3 for x in xs), all(x &gt; 0 for x in xs)           # is any / are all true?
+min(words, key=len), max(users, key=lambda u: u["age"])
+sorted(words, key=str.lower, reverse=True)
+list(zip("abc", [1, 2, 3])), dict(zip("abc", [1, 2, 3]))
+list(map(str, [1, 2])), list(filter(None, [0, 1, 2]))    # a comprehension is usually clearer
+for x in reversed(xs): ...
+
+it = iter([1, 2])
+next(it); next(it); next(it, "done")                     # next(it) with nothing left raises StopIteration
+
+from itertools import chain, groupby, product, permutations, combinations, islice, accumulate
+list(combinations([1, 2, 3], 2))                         # [(1, 2), (1, 3), (2, 3)]</pre>
+  <div class="sticky" style="max-width:540px"><h3>Rule of thumb</h3><p>If a comprehension needs more than one <code>if</code>, a nested loop <em>and</em> a ternary, write the plain <code>for</code> loop. Clear beats clever.</p></div>
+</section>
+
+<!-- ============ ERRORS ============ -->
+<section class="sheet" id="errors" style="--sec:var(--hl-orange)">
+  <div class="sh"><h2><span>Errors and debugging</span></h2><div class="wt"><b>14%</b><small>of your time</small></div></div>
+  <p class="lead">You will spend more hours reading failures than writing code. Get fast at this.</p>
+<pre class="code">try:
+    n = int(text)
+    value = 100 / n
+except ValueError as e:                    # catch the SPECIFIC error you expect
+    print("not a number:", e)
+except (ZeroDivisionError, TypeError):
+    value = 0
+else:                                      # runs only when nothing was raised
+    print("parsed ok")
+finally:                                   # ALWAYS runs: cleanup
+    print("done")
+
+raise ValueError("age must be &gt;= 0")                       # throw your own
+raise RuntimeError("could not load") from original_err      # keep the cause in the traceback
+assert x &gt; 0, "x must be positive"          # sanity check; removed when run with python -O
+class PaymentError(Exception): ...         # your own exception type</pre>
+
+  <div class="cap">what raises what</div>
+  <div class="scroll"><table>
+    <tr><th>Exception</th><th>You did this</th></tr>
+    <tr><td><code>SyntaxError</code> / <code>IndentationError</code></td><td>Broken code; it never even starts. Look at the line <em>above</em> too.</td></tr>
+    <tr><td><code>NameError</code></td><td>Used a name that doesn't exist (typo, or defined later).</td></tr>
+    <tr><td><code>TypeError</code></td><td>Wrong type for the operation: <code>"a" + 1</code>, calling None, wrong argument count.</td></tr>
+    <tr><td><code>ValueError</code></td><td>Right type, bad value: <code>int("abc")</code>.</td></tr>
+    <tr><td><code>KeyError</code> / <code>IndexError</code></td><td>Missing dict key / list index out of range.</td></tr>
+    <tr><td><code>AttributeError</code></td><td>Object has no such attribute. Often "<code>'NoneType' object has no attribute ...</code>": something returned None.</td></tr>
+    <tr><td><code>ZeroDivisionError</code></td><td>Divided by zero.</td></tr>
+    <tr><td><code>FileNotFoundError</code> / <code>PermissionError</code></td><td>Bad path, wrong working directory, or no rights.</td></tr>
+    <tr><td><code>ImportError</code> / <code>ModuleNotFoundError</code></td><td>Package not installed in the active environment, or wrong name.</td></tr>
+    <tr><td><code>RecursionError</code></td><td>Missing or unreachable base case.</td></tr>
+    <tr><td><code>StopIteration</code> / <code>KeyboardInterrupt</code></td><td>Iterator ran dry / you pressed Ctrl-C.</td></tr>
+  </table></div>
+
+  <div class="two">
+    <div>
+      <div class="cap">read a traceback from the bottom</div>
+<pre class="code plain">Traceback (most recent call last):
+  File "app.py", line 14, in &lt;module&gt;
+    report(data)
+  File "app.py", line 9, in report
+    return totals["usd"] / count
+ZeroDivisionError: division by zero</pre>
+      <p>Last line: what happened. The frame just above it: where. Work upward only if the cause is further up the chain.</p>
+    </div>
+    <div>
+      <div class="cap">debugging kit, in order of use</div>
+<pre class="code">print(f"{x=}", type(x), f"{len(items)=}")
+print(repr(s))      # reveals hidden \n, spaces, quotes
+breakpoint()        # opens pdb
+# pdb: n next, s step in, c continue,
+#      l list, p expr, w where, q quit
+import logging
+logging.basicConfig(level=logging.INFO)
+logging.info("loaded %d rows", len(rows))</pre>
+    </div>
+  </div>
+  <div class="sticky s3" style="max-width:600px"><h3>How people actually debug</h3><ol class="steps"><li>Reproduce it with the smallest input that still fails.</li><li>Read the whole error. Search the exact message if you don't know it.</li><li>Print or break right before the failing line. Check the <em>assumption</em>, not the code.</li><li>Change one thing at a time. Undo changes that didn't help.</li><li>Stuck for 20 minutes? Explain it out loud to someone, or to a rubber duck.</li></ol><p>Catch only what you can handle. A bare <code>except:</code> that swallows everything hides bugs.</p></div>
+</section>
+
+<!-- ============ MODULES ============ -->
+<section class="sheet" id="modules" style="--sec:var(--hl-green)">
+  <div class="sh"><h2><span>Modules, packages, stdlib</span></h2><div class="wt"><b>10%</b><small>of your time</small></div></div>
+  <p class="lead">Python's real power is the pile of code someone already wrote. Finding the right import is a daily task.</p>
+<pre class="code">import os                          # whole module: os.getcwd()
+import numpy as np                 # alias
+from pathlib import Path           # one name
+from math import sqrt, pi
+from . import sibling              # relative import, inside a package
+from mypkg.utils import *          # avoid: dumps unknown names into your file
+
+if __name__ == "__main__":         # true only when run directly, not when imported
+    main()
+
+dir(Path); help(Path.glob)         # explore anything from the REPL</pre>
+<pre class="code plain">project/
+  .venv/              never commit
+  pyproject.toml      dependencies + tool settings (or requirements.txt)
+  src/myapp/
+    __init__.py       marks a package
+    core.py
+  tests/test_core.py
+  README.md</pre>
+
+  <div class="cap">stdlib names worth knowing (no install needed)</div>
+  <div class="chips hot"><code>pathlib</code><code>json</code><code>csv</code><code>datetime</code><code>re</code><code>collections</code><code>itertools</code><code>functools</code><code>logging</code><code>argparse</code><code>dataclasses</code><code>typing</code></div>
+  <div class="chips"><code>os</code><code>sys</code><code>math</code><code>random</code><code>time</code><code>subprocess</code><code>shutil</code><code>sqlite3</code><code>enum</code><code>copy</code><code>hashlib</code><code>threading</code><code>asyncio</code><code>unittest</code><code>urllib</code><code>statistics</code><code>decimal</code><code>heapq</code><code>bisect</code><code>contextlib</code></div>
+  <p class="muted">Highlighted ones show up almost every week. Outside the stdlib: <code>requests</code>, <code>pytest</code>, <code>pandas</code>, <code>numpy</code>, <code>pydantic</code>, <code>fastapi</code>, <code>flask</code>, <code>sqlalchemy</code>. Install them into the venv, never globally.</p>
+</section>
+
+<!-- ============ FILES ============ -->
+<section class="sheet" id="files" style="--sec:var(--hl)">
+  <div class="sh"><h2><span>Files and I/O</span></h2><div class="wt"><b>8%</b><small>of your time</small></div></div>
+  <p class="lead">Data comes from files, JSON, CSV and the command line. <code>with</code> makes sure the file closes.</p>
+<pre class="code">from pathlib import Path
+import json, csv, sys, os
+
+path = Path("data") / "users.json"             # / joins path pieces on any OS
+text = path.read_text(encoding="utf-8")        # small file in one go
+path.write_text("hello", encoding="utf-8")
+path.exists(), path.suffix, path.name, path.parent
+path.parent.mkdir(parents=True, exist_ok=True)
+for p in Path(".").glob("**/*.py"):
+    print(p)
+
+with open(path, "r", encoding="utf-8") as f:   # `with` closes the file even if an error happens
+    for line in f:                             # streams line by line: safe for huge files
+        print(line.rstrip("\n"))
+# modes: "r" read  "w" overwrite  "a" append  "x" create only  "b" binary  "r+" read and write
+
+data = json.loads('{"a": 1}')                  # string to Python
+out = json.dumps(data, indent=2)               # Python to string
+with open("out.json", "w", encoding="utf-8") as f:
+    json.dump(data, f)
+
+with open("t.csv", newline="", encoding="utf-8") as f:
+    for row in csv.DictReader(f):              # each row is a dict keyed by the header
+        print(row["name"])
+
+sys.argv                                       # command-line arguments, as a list of strings
+os.environ.get("API_KEY")                      # config and secrets live in the environment
+print("a", "b", sep="-", end="!\n")            # print's sep, end, file, flush
+name = input("name? ")                         # always returns str</pre>
+</section>
+
+<!-- ============ CLASSES ============ -->
+<section class="sheet" id="classes" style="--sec:var(--hl-pink)">
+  <div class="sh"><h2><span>Classes</span></h2><div class="wt"><b>8%</b><small>of your time</small></div></div>
+  <p class="lead">Bundle data with the functions that use it. You'll read far more classes than you write.</p>
+<pre class="code">class Account:
+    rate = 0.02                              # class attribute: shared by all instances
+
+    def __init__(self, owner, balance=0):    # runs on Account("ada"); self is the new object
+        self.owner = owner                   # instance attributes
+        self._balance = balance              # leading _ = "internal, please don't touch"
+
+    def deposit(self, amt):                  # a method: first parameter is the instance
+        if amt &lt;= 0:
+            raise ValueError("amt must be positive")
+        self._balance += amt
+
+    @property
+    def balance(self):                       # read it like an attribute: acct.balance
+        return self._balance
+
+    @classmethod
+    def empty(cls, owner):                   # alternative constructor; receives the class
+        return cls(owner)
+
+    @staticmethod
+    def valid(amt):                          # a plain function that lives in the class
+        return amt &gt; 0
+
+    def __repr__(self):                      # what you see in the REPL, logs and tracebacks
+        return f"Account({self.owner!r}, {self._balance})"
+
+class Savings(Account):                      # inheritance
+    def __init__(self, owner, balance=0, rate=0.03):
+        super().__init__(owner, balance)     # reuse the parent's setup
+        self.rate = rate
+
+isinstance(Savings("a"), Account)            # True</pre>
+
+  <div class="cap">dunder methods you will meet</div>
+  <div class="scroll"><table>
+    <tr><th>Method</th><th>Triggered by</th></tr>
+    <tr><td><code>__init__</code></td><td><code>Thing()</code> construction</td></tr>
+    <tr><td><code>__repr__</code> / <code>__str__</code></td><td>debug display / <code>print(obj)</code></td></tr>
+    <tr><td><code>__eq__</code>, <code>__lt__</code>, <code>__hash__</code></td><td><code>==</code>, <code>&lt;</code> and sorting, use as dict key or in a set</td></tr>
+    <tr><td><code>__len__</code>, <code>__getitem__</code>, <code>__iter__</code>, <code>__contains__</code></td><td><code>len(x)</code>, <code>x[i]</code>, <code>for a in x</code>, <code>a in x</code></td></tr>
+    <tr><td><code>__call__</code></td><td><code>obj(...)</code></td></tr>
+    <tr><td><code>__enter__</code> / <code>__exit__</code></td><td><code>with obj:</code></td></tr>
+    <tr><td><code>__add__</code> and friends</td><td><code>a + b</code> (operator overloading)</td></tr>
+  </table></div>
+
+  <div class="cap">dataclass and enum: the version you'll write most</div>
+<pre class="code">from dataclasses import dataclass, field
+from enum import Enum
+
+@dataclass                                       # writes __init__, __repr__ and __eq__ for you
+class Item:
+    name: str
+    price: float = 0.0
+    tags: list[str] = field(default_factory=list)    # mutable default, done right
+# @dataclass(frozen=True) makes instances immutable
+
+class Status(Enum):                              # a fixed set of named choices
+    OPEN = 1
+    DONE = 2
+
+Status.OPEN.name, Status.DONE.value</pre>
+  <div class="sticky s2" style="max-width:560px"><h3>Be honest about inheritance</h3><p>Reach for a function or a dataclass first. Prefer <b>composition</b> (an object that <em>has</em> another) over deep inheritance trees. Most "class hierarchies" in beginner code should have been a dict and two functions.</p></div>
+</section>
+
+<!-- ============ RARE ============ -->
+<section class="sheet" id="rare" style="--sec:var(--hl-blue)">
+  <div class="sh"><h2><span>Rare, but you'll meet them</span></h2><div class="wt"><b>3%</b><small>of your time</small></div></div>
+  <p class="lead">Know they exist and what they look like. Look up the details when a project needs one.</p>
+<pre class="code">import asyncio
+async def fetch(n):                              # async def: a coroutine
+    await asyncio.sleep(1)                       # await: wait here, let others run meanwhile
+    return n
+
+async def main():
+    results = await asyncio.gather(fetch(1), fetch(2))    # about 1 second total, not 2
+    print(results)
+asyncio.run(main())                              # start the event loop (once, at the top)
+
+from contextlib import contextmanager
+import os
+@contextmanager                                  # your own `with` block
+def chdir(path):
+    old = os.getcwd()
+    os.chdir(path)
+    try:
+        yield                                    # the body of the with-block runs here
+    finally:
+        os.chdir(old)
+
+with chdir("/tmp"):
+    print(os.getcwd())
+
+del xs[0], d["k"]                                # delete an item / a key (del x removes the name itself)
+x = 5; del x
+def gen():
+    yield from range(3)                          # delegate to another iterator</pre>
+  <p>Not covered on purpose: metaclasses, descriptors, <code>__slots__</code>, threading internals. You can work for years without them.</p>
+</section>
+
+<!-- ============ KEYWORDS ============ -->
+<section class="sheet" id="keywords" style="--sec:var(--hl)">
+  <div class="sh"><h2><span>Every keyword, once</span></h2><div class="wt"><b>35</b><small>reserved words</small></div></div>
+  <p class="lead">All 35 hard keywords (Python 3.12 and later). You cannot use these as names. Check your version with the command in "Ground rules".</p>
+  <div class="kwgrid">
+    <div><b>False</b> <b>True</b> <b>None</b> the three constants</div>
+    <div><b>and</b> <b>or</b> <b>not</b> boolean logic</div>
+    <div><b>if</b> <b>elif</b> <b>else</b> branching; <code>else</code> also ends <code>for</code>, <code>while</code>, <code>try</code></div>
+    <div><b>for</b> <b>while</b> loop over items / loop on a condition</div>
+    <div><b>in</b> membership test, and the <code>for x in</code> part</div>
+    <div><b>is</b> same-object test</div>
+    <div><b>break</b> leave the loop</div>
+    <div><b>continue</b> skip to the next turn</div>
+    <div><b>pass</b> do nothing, keep the block legal</div>
+    <div><b>def</b> define a function</div>
+    <div><b>return</b> hand a value back and exit</div>
+    <div><b>yield</b> hand a value out and pause (generators)</div>
+    <div><b>lambda</b> one-expression anonymous function</div>
+    <div><b>class</b> define a class</div>
+    <div><b>try</b> <b>except</b> <b>finally</b> catch and clean up</div>
+    <div><b>raise</b> throw an exception</div>
+    <div><b>assert</b> sanity check that raises <code>AssertionError</code></div>
+    <div><b>import</b> <b>from</b> bring in code; <code>from</code> also in <code>raise ... from</code> and <code>yield from</code></div>
+    <div><b>as</b> alias in <code>import</code>, <code>with</code>, <code>except</code></div>
+    <div><b>with</b> run a block inside a context manager</div>
+    <div><b>global</b> assign to a module-level name</div>
+    <div><b>nonlocal</b> assign to an enclosing function's name</div>
+    <div><b>del</b> remove a name, item or key</div>
+    <div><b>async</b> <b>await</b> coroutines and waiting on them</div>
+  </div>
+  <p><b>Soft keywords</b> are special only in context, so they're still legal as names elsewhere:</p>
+  <div class="kwgrid soft">
+    <div><b>match</b> <b>case</b> structural pattern matching</div>
+    <div><b>_</b> wildcard in <code>case _:</code> / throwaway name</div>
+    <div><b>type</b> <code>type Alias = ...</code> type alias statement (3.12+)</div>
+  </div>
+  <p class="muted">Don't name things <code>list</code>, <code>dict</code>, <code>str</code>, <code>id</code>, <code>sum</code>, <code>max</code>, <code>input</code> or <code>file</code>. They aren't keywords, but you will shadow the built-in and break later code.</p>
+</section>
+
+<!-- ============ BUILTINS ============ -->
+<section class="sheet" id="builtins" style="--sec:var(--hl-orange)">
+  <div class="sh"><h2><span>Built-in functions</span></h2><div class="wt"><b>always</b><small>on, no import</small></div></div>
+  <p class="lead">Roughly in the order you reach for them.</p>
+  <div class="chips hot"><code>print</code><code>len</code><code>range</code><code>type</code><code>str</code><code>int</code><code>float</code><code>list</code><code>dict</code><code>set</code><code>enumerate</code><code>zip</code><code>sorted</code><code>sum</code><code>min</code><code>max</code><code>isinstance</code><code>open</code><code>input</code></div>
+  <div class="chips"><code>tuple</code><code>bool</code><code>abs</code><code>round</code><code>any</code><code>all</code><code>map</code><code>filter</code><code>reversed</code><code>iter</code><code>next</code><code>repr</code><code>id</code><code>dir</code><code>help</code><code>vars</code><code>hasattr</code><code>getattr</code><code>setattr</code><code>callable</code><code>format</code><code>ord</code><code>chr</code><code>hex</code><code>bin</code><code>divmod</code><code>pow</code><code>bytes</code><code>slice</code><code>super</code><code>object</code><code>property</code><code>staticmethod</code><code>classmethod</code><code>frozenset</code><code>complex</code><code>breakpoint</code></div>
+</section>
+
+<!-- ============ PROBLEM SOLVING ============ -->
+<section class="sheet" id="solve" style="--sec:var(--hl-pink)">
+  <div class="sh"><h2><span>How to approach a problem</span></h2><div class="wt"><b>100%</b><small>wraps all of it</small></div></div>
+  <p class="lead">Syntax is the easy half. Most people stall because they start typing before they know what the program must do. Here is the full procedure, no shortcuts.</p>
+
+  <div class="two">
+    <figure>
+<svg viewBox="0 0 390 600" role="img" aria-label="Flow of eight steps: restate the problem, hand-solve examples, brute force in plain English, write pseudocode, translate to Python, run and trace, check cost, tidy. A loop arrow goes from run and trace back to examples when results don't match.">
+  <defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></marker></defs>
+  <g class="pen" style="color:var(--ink)">
+    <rect x="30" y="8" width="270" height="48" rx="9" class="fillhl"/>
+    <rect x="30" y="78" width="270" height="48" rx="9" class="fillblue"/>
+    <rect x="30" y="148" width="270" height="48" rx="9" class="fillgreen"/>
+    <rect x="30" y="218" width="270" height="48" rx="9" class="fillpink"/>
+    <rect x="30" y="288" width="270" height="48" rx="9" class="fillhl"/>
+    <rect x="30" y="358" width="270" height="48" rx="9" class="fillblue"/>
+    <rect x="30" y="428" width="270" height="48" rx="9" class="fillgreen"/>
+    <rect x="30" y="498" width="270" height="48" rx="9" class="fillpink"/>
+    <path d="M165 58 L165 76" marker-end="url(#ar3)"/>
+    <path d="M165 128 L165 146" marker-end="url(#ar3)"/>
+    <path d="M165 198 L165 216" marker-end="url(#ar3)"/>
+    <path d="M165 268 L165 286" marker-end="url(#ar3)"/>
+    <path d="M165 338 L165 356" marker-end="url(#ar3)"/>
+    <path d="M165 408 L165 426" marker-end="url(#ar3)"/>
+    <path d="M165 478 L165 496" marker-end="url(#ar3)"/>
+    <path class="penred" style="color:var(--red)" d="M300 382 C362 382 362 102 302 102" marker-end="url(#ar3)"/>
+  </g>
+  <g class="sm" text-anchor="middle">
+    <text x="165" y="37">Restate: input → output, limits</text>
+    <text x="165" y="107">Hand-solve examples + edge cases</text>
+    <text x="165" y="177">Brute force, in plain English</text>
+    <text x="165" y="247">Pseudocode (comments first)</text>
+    <text x="165" y="317">Translate to Python, line by line</text>
+    <text x="165" y="387">Run it, trace it, print it</text>
+    <text x="165" y="457">Check cost: fast enough?</text>
+    <text x="165" y="527">Rename, tidy, add asserts</text>
+  </g>
+  <text class="sm red" transform="translate(378 242) rotate(90)" text-anchor="middle">wrong output? go back</text>
+</svg>
+      <figcaption>The loop on the right is the real shape of the work: you will go around it several times.</figcaption>
+    </figure>
+
+    <div>
+      <ol class="steps">
+        <li><b>Restate it.</b> In one sentence of your own: what goes in, what comes out, what counts as valid. List the limits (size, types, can it be empty?).</li>
+        <li><b>Solve small cases by hand.</b> Two normal examples and the nasty ones: empty, one item, duplicates, negatives, ties. These become your tests later.</li>
+        <li><b>Find the dumbest approach that works.</b> Say it in plain English. It's allowed to be slow. A correct slow answer beats a clever broken one.</li>
+        <li><b>Write pseudocode.</b> Steps, not syntax. Each line is one idea you could turn into one to five lines of code.</li>
+        <li><b>Translate.</b> Paste the pseudocode in as comments, then write the Python under each comment.</li>
+        <li><b>Run on your examples.</b> Trace by hand or with <code>print</code>/<code>breakpoint()</code> where the output first goes wrong.</li>
+        <li><b>Measure the cost.</b> Count nested loops. Only optimise if it is actually too slow for the real input size.</li>
+        <li><b>Tidy.</b> Good names, remove debug prints, lock the behavior in with asserts or tests.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="cap">which tool does the shape of the problem point to?</div>
+  <div class="scroll"><table>
+    <tr><th>If the problem says...</th><th>Reach for</th></tr>
+    <tr><td>count, group, "how many of each", look up by id</td><td><code>dict</code> / <code>Counter</code> / <code>defaultdict</code></td></tr>
+    <tr><td>duplicates, "have I seen this", membership</td><td><code>set</code></td></tr>
+    <tr><td>total, max, running result</td><td>an <b>accumulator</b> variable and one loop</td></tr>
+    <tr><td>order, ranking, top N</td><td><code>sorted(..., key=...)</code> then slice; <code>heapq.nlargest</code> for huge data</td></tr>
+    <tr><td>pairs, ends moving inward, palindromes</td><td>two pointers (<code>i</code>, <code>j</code>)</td></tr>
+    <tr><td>best contiguous stretch</td><td>sliding window</td></tr>
+    <tr><td>matching brackets, undo, nested things</td><td>stack (a plain <code>list</code>)</td></tr>
+    <tr><td>process in arrival order, shortest path on a grid or graph</td><td>queue (<code>deque</code>) for BFS; stack or recursion for DFS</td></tr>
+    <tr><td>same problem but smaller</td><td>recursion, with <code>functools.cache</code> if subproblems repeat</td></tr>
+    <tr><td>search in sorted data</td><td>binary search (<code>bisect</code>)</td></tr>
+    <tr><td>every combination or arrangement</td><td><code>itertools</code> (and expect it to be slow)</td></tr>
+  </table></div>
+
+  <div class="two">
+    <div>
+      <div class="cap">pseudocode: the rules</div>
+<pre class="code pseudo">// plain words, one idea per line, no Python syntax
+FUNCTION name(inputs)
+    SET total TO 0
+    IF condition THEN
+        ...
+    ELSE IF other THEN
+        ...
+    ELSE
+        ...
+    FOR EACH item IN collection
+        ...
+    WHILE condition
+        ...
+    FOR i FROM 0 TO n - 1
+        ...
+    APPEND x TO list
+    SORT list BY field DESCENDING
+    RETURN result</pre>
+    </div>
+    <div class="sticky"><h3>Good pseudocode...</h3><ul class="tight"><li>names the data: "map of customer → total"</li><li>has no magic: "find the best one" is not a step, so say how</li><li>states what happens on empty input</li><li>reads the same in any language</li><li>is cheap to change. That is the whole point: fix the plan, not 40 lines of code.</li></ul></div>
+  </div>
+
+  <div class="cap">full example: top N customers by total spend</div>
+  <p><b>1. Restate.</b> Given a list of <code>(customer, amount)</code> orders, return the <code>n</code> customers who spent most, as <code>(customer, total)</code>, biggest first. Fewer than <code>n</code> customers: return all of them. Empty list: return an empty list.</p>
+  <p><b>2. Examples.</b> <code>[("ana", 10), ("bo", 5), ("ana", 7)]</code> gives <code>[("ana", 17), ("bo", 5)]</code>. Also: <code>[]</code>, one order, a tie.</p>
+  <p><b>3. Dumb version.</b> For each distinct customer, scan every order and add up theirs; then sort. Works, but it re-scans the list once per customer. Better: one pass, keep a running total per customer.</p>
+  <p><b>4. Pseudocode.</b></p>
+<pre class="code pseudo">FUNCTION top_spenders(orders, n)
+    totals &lt;- empty map: customer -&gt; number
+    FOR EACH (customer, amount) IN orders
+        totals[customer] &lt;- (totals[customer], or 0 if missing) + amount
+    ranked &lt;- all (customer, total) pairs, sorted by total DESCENDING
+    RETURN the first n of ranked</pre>
+  <p><b>5. Translate</b>, then <b>6. run it</b> on the examples:</p>
+<pre class="code">def top_spenders(orders, n=3):
+    totals = {}                                              # map: customer -&gt; number
+    for customer, amount in orders:                          # FOR EACH
+        totals[customer] = totals.get(customer, 0) + amount  # or 0 if missing
+    ranked = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
+    return ranked[:n]                                        # first n (slicing is safe past the end)
+
+assert top_spenders([("ana", 10), ("bo", 5), ("ana", 7)]) == [("ana", 17), ("bo", 5)]
+assert top_spenders([]) == []
+assert top_spenders([("ana", 1)], n=3) == [("ana", 1)]</pre>
+  <p><b>7. Cost.</b> One pass over <code>n_orders</code>, then a sort of the distinct customers: roughly O(orders + customers log customers). Plenty fast. <b>8. Tidy.</b> Same logic with <code>collections.Counter</code> would be shorter (<code>Counter</code> supports <code>+=</code> and <code>most_common(n)</code>), but only switch once you can explain what it does.</p>
+
+  <div class="cap">a skeleton to start any task from</div>
+<pre class="code">def solve(data):
+    # 1. handle bad or empty input first
+    # 2. set up the accumulator(s) / result container
+    # 3. loop over the data; update the accumulator
+    # 4. post-process: sort, slice, format
+    # 5. return
+    ...</pre>
+
+  <div class="cap">complexity in one glance</div>
+  <div class="scroll"><table>
+    <tr><th>Shape</th><th>Cost</th><th>Looks like</th></tr>
+    <tr><td><code>d[k]</code>, <code>x in s</code></td><td>O(1)</td><td>dict / set lookup</td></tr>
+    <tr><td>one loop</td><td>O(n)</td><td><code>for x in xs</code>, <code>x in a_list</code></td></tr>
+    <tr><td>sort</td><td>O(n log n)</td><td><code>sorted(xs)</code></td></tr>
+    <tr><td>loop in a loop</td><td>O(n²)</td><td>fine for 1,000 items, painful for 1,000,000</td></tr>
+    <tr><td>every subset</td><td>O(2ⁿ)</td><td>brute force over choices; dies around n = 25</td></tr>
+  </table></div>
+
+  <div class="cap">bugs that eat everyone's afternoon</div>
+  <div class="grid">
+    <div class="box card"><h3>Off by one</h3><p>Slice and <code>range</code> stops are exclusive. Check the first and last element on a tiny list.</p></div>
+    <div class="box card b2"><h3>Mutating while looping</h3><p>Items get skipped. Build a new list instead.</p></div>
+    <div class="box card"><h3>Shared mutable default</h3><p><code>def f(x, acc=[])</code>. Use <code>None</code>.</p></div>
+    <div class="box card b2"><h3>Alias, not copy</h3><p><code>b = a</code> shares the list. <code>.copy()</code> or <code>deepcopy</code>.</p></div>
+    <div class="box card"><h3>Forgot <code>return</code></h3><p>The function quietly gives <code>None</code>, and the crash shows up three lines later.</p></div>
+    <div class="box card b2"><h3>Float equality</h3><p>Use <code>math.isclose</code>, or <code>Decimal</code> for money.</p></div>
+    <div class="box card"><h3>Input is a string</h3><p><code>input()</code> and file reads: convert first.</p></div>
+    <div class="box card b2"><h3>Shadowed built-in</h3><p>A variable called <code>list</code> or <code>sum</code> breaks later calls.</p></div>
+  </div>
+
+  <div class="sticky s2">
+    <h3>No sugarcoating</h3>
+    <ul class="tight">
+      <li>Being stuck is the job, not a sign you're bad at it. The skill is shrinking the problem until you're not stuck.</li>
+      <li>Your first version will be ugly and half wrong. Ship a working ugly one, then improve it.</li>
+      <li>Everybody searches the docs and error messages all day. Knowing <em>what to search</em> is the skill, and this sheet is a map for that.</li>
+      <li>Pasting code you don't understand is borrowing against your future debugging time. Read it, run it on a tiny input, then keep it.</li>
+      <li>Don't optimise before it's correct and measured. Most slow code is slow because of one loop you can find in a minute.</li>
+      <li>Names are most of the readability. If you can't name a variable, you don't understand it yet.</li>
+      <li>No test, no trust. An <code>assert</code> per edge case from step 2 is enough to start.</li>
+      <li>Typing code you have read is fine. Typing code you have <em>run and changed</em> is how it sticks.</li>
+    </ul>
+  </div>
+</section>
+
+<p class="foot">End of sheet. Re-run <code>python -c "import this"</code> once in a while.</p>
+</div>
+
+<script>
+(function(){
+  /* theme toggle: follows the system until the reader picks one */
+  var root=document.documentElement,btn=document.getElementById("themeBtn");
+  function shown(){return root.getAttribute("data-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
+  try{var saved=localStorage.getItem("pyfn-theme");if(saved==="dark"||saved==="light")root.setAttribute("data-theme",saved)}catch(e){}
+  function label(){btn.textContent=shown()==="dark"?"go light":"go dark"}
+  btn.addEventListener("click",function(){var n=shown()==="dark"?"light":"dark";root.setAttribute("data-theme",n);try{localStorage.setItem("pyfn-theme",n)}catch(e){}label()});
+  label();
+
+  /* light syntax colouring; the page reads fine without it */
+  var KW="False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case".split(" ").join("|");
+  var py=new RegExp("(#[^\\n]*)|(\"\"\"[\\s\\S]*?\"\"\"|[rfbRFB]{0,2}\"(?:\\\\.|[^\"\\\\\\n])*\"|[rfbRFB]{0,2}'(?:\\\\.|[^'\\\\\\n])*')|((?<![\\w.])(?:"+KW+")(?![\\w]))","g");
+  var ps=new RegExp("(//[^\\n]*)|\\b(FUNCTION|IF|THEN|ELSE IF|ELSE|FOR EACH|FOR|FROM|TO|IN|WHILE|RETURN|SET|APPEND|SORT|BY|DESCENDING|DO)\\b","g");
+  function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+  var pres=document.querySelectorAll("pre.code");
+  for(var i=0;i<pres.length;i++){
+    var p=pres[i];
+    if(p.classList.contains("plain"))continue;
+    var src=p.textContent,out;
+    try{
+      if(p.classList.contains("pseudo")){
+        out=esc(src).replace(/(\/\/[^\n]*)/g,'<span class="c">$1</span>').replace(/\b(FUNCTION|IF|THEN|ELSE IF|ELSE|FOR EACH|FOR|FROM|TO|IN|WHILE|RETURN|SET|APPEND|SORT|BY|DESCENDING|DO)\b/g,function(m){return '<span class="k">'+m+'</span>'});
+        out=out.replace(/<span class="c">([^<]*?)<span class="k">[^<]*<\/span>/g,function(m){return m.replace(/<span class="k">|<\/span>/g,"")});
+      }else{
+        out="";var last=0,m;py.lastIndex=0;
+        while((m=py.exec(src))){
+          out+=esc(src.slice(last,m.index));
+          var cls=m[1]?"c":m[2]?"s":"k";
+          out+='<span class="'+cls+'">'+esc(m[0])+'</span>';
+          last=m.index+m[0].length;
+          if(m[0].length===0)py.lastIndex++;
+        }
+        out+=esc(src.slice(last));
+      }
+      p.innerHTML=out;
+    }catch(e){}
+    p.setAttribute("tabindex","0");
+  }
+})();
+</script>
+
+</body></html>
