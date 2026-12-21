@@ -1,0 +1,31 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Blog Category</title>
+    <style>
+        #error_message{
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <form method="POST">
+            {% csrf_token %}
+            <h1>Add blog category</h1>
+            <p>Create category to help organize your blog posts.</p>
+            <p id="error_message">{{error_message}}</p>
+            <p>
+                <label for="id_title">Title</label>
+                <input type="text" name="name" id="id_title" placeholder="Enter category title">
+            </p>
+            <p>
+                <label for="id_description">Description</label>
+                <textarea name="description" id="id_description" placeholder="Enter category description"></textarea>
+            </p>
+            <button type="submit">Create Category</button>
+        </form>
+    </main>
+</body>
+</html>

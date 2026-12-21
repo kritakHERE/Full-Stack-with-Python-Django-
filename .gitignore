@@ -1,0 +1,6 @@
+.venv
+.venv-1
+.Day 7 - django 1/.venv
+*./__pycache__/**
+./Day 7 - django 1/db.sqlite3
+.env
